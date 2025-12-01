@@ -1,7 +1,9 @@
+
 import React, { useState } from 'react';
-import { ArrowRight, ArrowLeft, Check, Mail, Lock } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Check, Mail, Lock, AlertCircle } from 'lucide-react';
 import { TeaserGenerator } from './TeaserGenerator';
-import { LaunchState, Language, Subscriber } from '../types';
+import { LaunchState, Language } from '../types';
+import { addSubscriber } from '../services/subscriberService';
 
 interface LandingPageProps {
   onNavigateToAdmin: () => void;
@@ -75,30 +77,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateToAdmin }) =
   const t = translations[lang];
   const isRTL = lang === 'ar';
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formState.email) return;
 
     setFormState(prev => ({ ...prev, isSubmitting: true }));
     
-    // Save to localStorage to simulate backend
     try {
-      const existing: Subscriber[] = JSON.parse(localStorage.getItem('waitlist') || '[]');
-      const newSubscriber: Subscriber = {
-        email: formState.email,
-        timestamp: new Date().toISOString(),
-        userAgent: navigator.userAgent
-      };
-      existing.push(newSubscriber);
-      localStorage.setItem('waitlist', JSON.stringify(existing));
+      // Use the service which handles API or LocalStorage fallback
+      await addSubscriber(formState.email, navigator.userAgent);
+      
+      // Artificial delay for better UX if the operation was too fast
+      setTimeout(() => {
+        setFormState({ email: '', isSubmitting: false, isSuccess: true });
+      }, 800);
     } catch (error) {
-      console.error("Failed to save subscriber", error);
+      console.error("Submission failed", error);
+      setFormState(prev => ({ ...prev, isSubmitting: false }));
+      alert("Something went wrong. Please try again.");
     }
-    
-    // Simulate API call delay
-    setTimeout(() => {
-      setFormState({ email: '', isSubmitting: false, isSuccess: true });
-    }, 1500);
   };
 
   return (

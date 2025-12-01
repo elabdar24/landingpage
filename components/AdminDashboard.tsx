@@ -1,6 +1,8 @@
+
 import React, { useEffect, useState } from 'react';
-import { LogOut, Users, Download, Trash2, Calendar, Mail } from 'lucide-react';
+import { LogOut, Users, Download, Trash2, Calendar, Mail, Database } from 'lucide-react';
 import { Subscriber } from '../types';
+import { getSubscribers, clearSubscribers } from '../services/subscriberService';
 
 interface AdminDashboardProps {
   onLogout: () => void;
@@ -8,25 +10,30 @@ interface AdminDashboardProps {
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const fetchSubscribers = async () => {
+    setIsLoading(true);
+    try {
+      const data = await getSubscribers();
+      // Sort by timestamp descending
+      setSubscribers(data.sort((a, b) => 
+        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+      ));
+    } catch (e) {
+      console.error("Failed to load subscribers", e);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const stored = localStorage.getItem('waitlist');
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        // Sort by timestamp descending
-        setSubscribers(parsed.sort((a: Subscriber, b: Subscriber) => 
-          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
-        ));
-      } catch (e) {
-        console.error("Failed to parse waitlist data", e);
-      }
-    }
+    fetchSubscribers();
   }, []);
 
-  const handleClearData = () => {
+  const handleClearData = async () => {
     if (window.confirm('Are you sure you want to delete all waitlist data? This cannot be undone.')) {
-      localStorage.removeItem('waitlist');
+      await clearSubscribers();
       setSubscribers([]);
     }
   };
@@ -57,8 +64,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
         <div>
           <h1 className="text-3xl font-bold text-stone-900 flex items-center gap-3">
             Waitlist Manager
-            <span className="text-sm font-normal px-3 py-1 bg-purple-100 text-purple-800 rounded-full border border-purple-200">
-              Superadmin
+            <span className="text-sm font-normal px-3 py-1 bg-purple-100 text-purple-800 rounded-full border border-purple-200 flex items-center gap-1">
+              <Database className="w-3 h-3" />
+              SQLite / Local
             </span>
           </h1>
           <p className="text-stone-500 mt-1">Overview of early access signups</p>
@@ -80,7 +88,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
             <Users className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-2xl font-bold text-stone-900">{subscribers.length}</div>
+            <div className="text-2xl font-bold text-stone-900">
+              {isLoading ? '...' : subscribers.length}
+            </div>
             <div className="text-xs text-stone-500 font-medium uppercase tracking-wide">Total Subscribers</div>
           </div>
         </div>
@@ -91,7 +101,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
           </div>
           <div>
             <div className="text-2xl font-bold text-stone-900">
-              {subscribers.length > 0 ? new Date(subscribers[0].timestamp).toLocaleDateString() : '-'}
+              {isLoading ? '...' : (subscribers.length > 0 ? new Date(subscribers[0].timestamp).toLocaleDateString() : '-')}
             </div>
             <div className="text-xs text-stone-500 font-medium uppercase tracking-wide">Last Signup</div>
           </div>
@@ -130,7 +140,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
-              {subscribers.length === 0 ? (
+              {isLoading ? (
+                <tr>
+                  <td colSpan={3} className="px-6 py-12 text-center text-stone-500 italic">
+                    Loading data...
+                  </td>
+                </tr>
+              ) : subscribers.length === 0 ? (
                 <tr>
                   <td colSpan={3} className="px-6 py-12 text-center text-stone-500 italic">
                     No subscribers yet. The list is empty.
