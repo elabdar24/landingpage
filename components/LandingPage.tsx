@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { ArrowRight, ArrowLeft, Check, Mail, Lock, AlertCircle } from 'lucide-react';
 import { TeaserGenerator } from './TeaserGenerator';
@@ -139,11 +138,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateToAdmin }) =
 
           {/* Typography Section */}
           <div className="space-y-6">
-            <div className="inline-block px-3 py-1 rounded-full border border-purple-200 bg-purple-50 text-purple-800 text-xs font-semibold tracking-wider uppercase mb-4 backdrop-blur-sm shadow-sm">
+            <div className="inline-block px-3 py-1 rounded-full border border-purple-200 bg-purple-50 text-purple-800 text-xs font-semibold tracking-wider uppercase mb-4 backdrop-blur-sm shadow-sm font-brand">
               {t.comingSoon}
             </div>
             
-            <h1 className="text-5xl md:text-7xl font-bold tracking-tighter text-stone-900 drop-shadow-sm">
+            <h1 className="text-5xl md:text-7xl font-bold tracking-tighter text-stone-900 drop-shadow-sm font-brand">
               <span className="bg-clip-text text-transparent bg-gradient-to-b from-stone-900 to-stone-600">
                 {t.heroTitle1}
               </span><br />
@@ -222,7 +221,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateToAdmin }) =
                />
             </div>
             <div className="mt-4 text-center">
-              <h3 className="text-sm font-bold text-stone-900 tracking-wide uppercase">{t.founder}</h3>
+              <h3 className="text-sm font-bold text-stone-900 tracking-wide uppercase font-brand">{t.founder}</h3>
               <p className="text-xs text-stone-500 mt-1">{t.building}</p>
             </div>
           </div>

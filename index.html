@@ -5,35 +5,49 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Coming Soon</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Outfit', 'sans-serif'],
+              brand: ['Space Grotesk', 'sans-serif'],
+            },
+            colors: {
+              beige: {
+                50: '#FDFBF7',
+                100: '#F5F5F4',
+                200: '#E7E5E4',
+                900: '#1c1917',
+              }
+            },
+            animation: {
+              float: 'float 6s ease-in-out infinite',
+              'float-delayed': 'float 8s ease-in-out infinite 1s',
+              'fade-in': 'fadeIn 0.8s ease-out both',
+            },
+            keyframes: {
+              float: {
+                '0%, 100%': { transform: 'translateY(0px)' },
+                '50%': { transform: 'translateY(-10px)' },
+              },
+              fadeIn: {
+                'from': { opacity: '0', transform: 'translateY(20px)' },
+                'to': { opacity: '1', transform: 'translateY(0)' },
+              }
+            }
+          }
+        }
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
+      /* Fallback and base styles */
       body {
-        font-family: 'Outfit', sans-serif;
         background-color: #FDFBF7;
         color: #1c1917;
-      }
-      h1, h2, h3, .brand-font {
-        font-family: 'Space Grotesk', sans-serif;
-      }
-      @keyframes float {
-        0% { transform: translateY(0px); }
-        50% { transform: translateY(-10px); }
-        100% { transform: translateY(0px); }
-      }
-      @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-      .animate-float {
-        animation: float 6s ease-in-out infinite;
-      }
-      .animate-float-delayed {
-        animation: float 8s ease-in-out infinite 1s;
-      }
-      .animate-fade-in {
-        animation: fadeIn 0.8s ease-out both;
       }
       .glass-panel {
         background: rgba(255, 255, 255, 0.4);
